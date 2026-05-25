@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WareSys — Warehouse Management System</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f12;--bg2:#13161b;--bg3:#1a1e25;--bg4:#212630;--bg5:#272c36;
+  --border:#ffffff12;--border2:#ffffff20;--border3:#ffffff30;
+  --text:#e2e4ec;--muted:#6b7280;--faint:#2e3440;--hint:#404858;
+  --green:#22c55e;--gd:#0f2d1a;--gl:#dcfce7;
+  --amber:#f59e0b;--ad:#2d1e06;--al:#fef3c7;
+  --red:#ef4444;--rd:#2d0f0f;--rl:#fee2e2;
+  --blue:#3b82f6;--bd:#0f1e3a;--bl:#dbeafe;
+  --teal:#14b8a6;--td:#063028;
+  --purple:#a855f7;--pd:#1e0a38;
+  --coral:#f97316;--cd:#2d1206;
+  --mono:monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:system-ui,sans-serif;font-size:13px;display:flex;height:100vh;overflow:hidden}
+.sidebar{width:196px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.logo-box{width:26px;height:26px;background:var(--blue);border-radius:5px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.logo-name{font-size:14px;font-weight:700;letter-spacing:-.3px}
+.logo-ver{font-size:9px;color:var(--muted);font-family:var(--mono)}
+.nav{flex:1;padding:10px 0;overflow-y:auto}
+.ns{padding:5px 14px 3px;font-size:9px;font-weight:700;color:var(--hint);letter-spacing:1.2px;text-transform:uppercase;margin-top:6px}
+.ni{display:flex;align-items:center;gap:8px;padding:7px 14px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:500;border-left:2px solid transparent;transition:all .1s;user-select:none}
+.ni:hover{color:var(--text);background:var(--bg3)}
+.ni.active{color:var(--blue);background:var(--bd);border-left-color:var(--blue)}
+.ni-dot{width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.nb{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:8px}
+.sb{padding:12px 14px;border-top:1px solid var(--border)}
+.av{width:26px;height:26px;border-radius:50%;background:var(--pd);border:1px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--purple);flex-shrink:0}
+.user-n{font-size:11px;font-weight:600}
+.user-r{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.online{width:5px;height:5px;border-radius:50%;background:var(--green);margin-left:auto}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:10px;padding:11px 20px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.page-title{font-size:15px;font-weight:700;flex:1}
+.live-badge{background:var(--gd);color:var(--green);font-size:9px;font-family:var(--mono);padding:2px 7px;border-radius:8px;border:1px solid var(--green)}
+.tb-time{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.btn{background:var(--bg3);border:1px solid var(--border2);color:var(--text);font-family:inherit;font-size:11px;font-weight:600;padding:5px 11px;border-radius:6px;cursor:pointer;transition:background .1s}
+.btn:hover{background:var(--bg4)}
+.btnp{background:var(--blue);border-color:var(--blue);color:#fff}
+.btnp:hover{opacity:.88}
+.page{display:none;flex:1;overflow-y:auto;padding:18px 20px}
+.page.active{display:block}
+.krow{display:grid;gap:10px;margin-bottom:16px}
+.krow5{grid-template-columns:repeat(5,1fr)}
+.krow4{grid-template-columns:repeat(4,1fr)}
+.krow3{grid-template-columns:repeat(3,1fr)}
+.kcard{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;cursor:pointer;transition:border-color .15s}
+.kcard:hover{border-color:var(--border2)}
+.kl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.kv{font-size:22px;font-weight:800;letter-spacing:-1px;line-height:1}
+.ks{font-size:10px;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.kt{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-top:4px}
+.tup{background:var(--gd);color:var(--green)}
+.tdn{background:var(--rd);color:var(--red)}
+.twn{background:var(--ad);color:var(--amber)}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:9px;overflow:hidden;margin-bottom:14px}
+.ph{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--border)}
+.pt{font-size:12px;font-weight:700;flex:1}
+.pa{font-size:11px;color:var(--blue);cursor:pointer;font-weight:500}
+.pb{padding:12px 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid32{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.tbl th{font-size:9px;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);font-weight:700;padding:0 8px 8px;text-align:left;border-bottom:1px solid var(--border)}
+.tbl td{padding:8px;font-size:12px;border-bottom:1px solid var(--border);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg3);cursor:pointer}
+.tbl th:last-child,.tbl td:last-child{text-align:right}
+.mono{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.pill{font-size:9px;font-weight:700;padding:2px 7px;border-radius:7px;display:inline-block;font-family:var(--mono)}
+.p-ok{background:var(--gd);color:var(--green)}
+.p-wn{background:var(--ad);color:var(--amber)}
+.p-cr{background:var(--rd);color:var(--red)}
+.p-bl{background:var(--bd);color:var(--blue)}
+.p-tl{background:var(--td);color:var(--teal)}
+.p-pp{background:var(--pd);color:var(--purple)}
+.bbar{background:var(--faint);border-radius:2px;height:4px;width:70px;overflow:hidden;display:inline-block}
+.bfill{height:100%;border-radius:2px}
+.row-item{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer}
+.row-item:last-child{border-bottom:none}
+.row-item:hover{opacity:.8}
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.pcol{background:var(--bg3);border-radius:7px;padding:9px}
+.pch{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;display:flex;justify-content:space-between}
+.pc{font-size:9px;font-family:var(--mono);background:var(--bg4);padding:1px 5px;border-radius:6px;color:var(--text)}
+.ocard{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:7px 9px;margin-bottom:5px;cursor:pointer}
+.ocard:hover{border-color:var(--border2)}
+.oid{font-family:var(--mono);font-size:9px;color:var(--muted)}
+.oname{font-size:11px;font-weight:600;margin:2px 0}
+.oitems{font-size:10px;color:var(--muted)}
+.map-wrap{background:var(--bg3);border-radius:8px;height:180px;position:relative;overflow:hidden;margin-bottom:10px}
+.mgrid{position:absolute;inset:0;opacity:.12}
+.rline{position:absolute;top:50%;left:8%;width:84%;height:1.5px;background:var(--teal);transform:translateY(-50%)}
+.rline2{position:absolute;top:30%;left:25%;width:50%;height:1.5px;background:var(--amber);transform:rotate(12deg)}
+.vdot{position:absolute;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;transform:translate(-50%,-50%);cursor:pointer;font-weight:700;color:#fff}
+.wpt{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--hint);border:1.5px solid var(--muted);transform:translate(-50%,-50%)}
+.mlbl{position:absolute;font-size:9px;font-family:var(--mono);color:var(--muted);background:var(--bg2);padding:2px 5px;border-radius:3px;border:1px solid var(--border)}
+.storage-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:14px}
+.zone-header{grid-column:1/-1;font-size:10px;font-weight:700;color:var(--muted);padding:6px 0 3px;text-transform:uppercase;letter-spacing:.8px;border-bottom:1px solid var(--border);margin-bottom:2px}
+.slot{border-radius:5px;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;border:1px solid transparent;transition:all .15s;font-size:8px;font-family:var(--mono)}
+.slot:hover{border-color:var(--border3);transform:scale(1.07)}
+.s-full{background:#1a3a1a;color:var(--green);border-color:#22c55e22}
+.s-partial{background:#2d2208;color:var(--amber);border-color:#f59e0b22}
+.s-empty{background:var(--bg3);color:var(--hint);border-color:var(--border)}
+.s-reserved{background:#1a1040;color:var(--purple);border-color:#a855f722}
+.s-blocked{background:#2a1010;color:var(--red);border-color:#ef444422}
+.slot-id{font-size:7px;font-family:var(--mono);color:inherit;opacity:.7;margin-top:1px}
+.legend{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.leg-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.leg-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.chart-wrap{position:relative;height:80px;display:flex;align-items:flex-end;gap:3px}
+.cbar{flex:1;border-radius:3px 3px 0 0;min-height:3px;cursor:pointer;transition:opacity .2s}
+.cbar:hover{opacity:.7}
+.clabels{display:flex;gap:3px;margin-top:4px}
+.clbl{flex:1;font-size:9px;font-family:var(--mono);color:var(--muted);text-align:center}
+.ring-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:11px}
+.ring-row:last-child{border-bottom:none}
+.search-bar{background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:7px 12px;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.search-bar input{background:transparent;border:none;outline:none;color:var(--text);font-size:12px;flex:1;font-family:inherit}
+.search-bar input::placeholder{color:var(--muted)}
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fchip{background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;color:var(--muted);transition:all .1s}
+.fchip.on{background:var(--bd);border-color:var(--blue);color:var(--blue)}
+.fchip:hover{color:var(--text)}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.blink{animation:blink 2s ease-in-out infinite}
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:24px;width:440px;max-width:90vw}
+.modal h3{font-size:15px;font-weight:700;margin-bottom:16px}
+.modal label{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;margin-top:12px}
+.modal input,.modal select{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;padding:7px 10px;color:var(--text);font-family:inherit;font-size:12px;outline:none}
+.modal input:focus,.modal select:focus{border-color:var(--blue)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-box">W</div>
+    <div>
+      <div class="logo-name">WareSys</div>
+      <div class="logo-ver">v2.4 · PROD</div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="ns">Core</div>
+    <div class="ni active" onclick="nav('dashboard')"><div class="ni-dot"></div>Dashboard</div>
+    <div class="ns">Inventory</div>
+    <div class="ni" onclick="nav('inventory')"><div class="ni-dot"></div>Stock Monitor</div>
+    <div class="ni" onclick="nav('storage')"><div class="ni-dot"></div>Storage Map</div>
+    <div class="ns">Fulfillment</div>
+    <div class="ni" onclick="nav('orders')"><div class="ni-dot"></div>Orders <span class="nb">14</span></div>
+    <div class="ni" onclick="nav('orders')"><div class="ni-dot"></div>Picking &amp; Packing</div>
+    <div class="ni" onclick="nav('orders')"><div class="ni-dot"></div>Receiving</div>
+    <div class="ns">Logistics</div>
+    <div class="ni" onclick="nav('gps')"><div class="ni-dot"></div>Fleet &amp; GPS <span class="nb">2</span></div>
+    <div class="ni" onclick="nav('gps')"><div class="ni-dot"></div>Route Planning</div>
+    <div class="ns">Intelligence</div>
+    <div class="ni" onclick="nav('reports')"><div class="ni-dot"></div>Analytics</div>
+    <div class="ni" onclick="nav('reports')"><div class="ni-dot"></div>Reports</div>
+    <div class="ns">Admin</div>
+    <div class="ni" onclick="alert('User management: Super Admin, Warehouse Manager, Picker/Packer, Driver, Supplier roles supported.')"><div class="ni-dot"></div>Users &amp; Roles</div>
+    <div class="ni" onclick="alert('Integrations: ERP (SAP/Oracle), e-commerce (Shopify), shipping APIs (FedEx/BlueDart), TMS sync.')"><div class="ni-dot"></div>Integrations</div>
+    <div class="ni" onclick="alert('System settings: multi-warehouse config, notifications, barcode/RFID settings, audit logs.')"><div class="ni-dot"></div>Settings</div>
+  </div>
+  <div class="sb">
+    <div class="row-item" style="border:none;padding:0">
+      <div class="av">PN</div>
+      <div><div class="user-n">Priya Nair</div><div class="user-r">Warehouse Mgr</div></div>
+      <div class="online"></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="page-title" id="ptitle">Dashboard</div>
+    <span class="live-badge blink">&#9679; LIVE</span>
+    <div class="tb-time" id="clk"></div>
+    <button class="btn" onclick="exportAlert()">Export</button>
+    <button class="btn btnp" id="topbtn" onclick="openModal()">+ New Order</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="krow krow5">
+      <div class="kcard" onclick="alert('Order Accuracy: 99.2% — ratio of correctly fulfilled orders. Target: >99%. Improve via barcode scanning at every pick step.')"><div class="kl">Order Accuracy</div><div class="kv" style="color:var(--green)">99.2%</div><div class="kt tup">&#8593; 0.4% vs last wk</div></div>
+      <div class="kcard" onclick="alert('Throughput: 347 units/hr picked. Industry benchmark for this warehouse size: 300-400 units/hr. Currently at optimal.')"><div class="kl">Throughput/hr</div><div class="kv">347</div><div class="ks">units picked</div><div class="kt tup">&#8593; 12%</div></div>
+      <div class="kcard" onclick="nav('inventory')"><div class="kl">Low Stock Alerts</div><div class="kv" style="color:var(--amber)">8</div><div class="ks">SKUs critical</div><div class="kt twn">&#9650; 3 new today</div></div>
+      <div class="kcard" onclick="alert('On-Time Delivery: 94.7% of shipments delivered within promised window. Target: >95%. VH-003 delay impacting today.')"><div class="kl">On-Time Delivery</div><div class="kv" style="color:var(--green)">94.7%</div><div class="kt tup">&#8593; 1.1%</div></div>
+      <div class="kcard" onclick="nav('storage')"><div class="kl">Space Utilization</div><div class="kv" style="color:var(--blue)">78%</div><div class="ks">of 12,400 sqm</div><div class="kt tup">Optimal</div></div>
+    </div>
+    <div class="grid32">
+      <div>
+        <div class="panel">
+          <div class="ph"><div class="pt">Low Stock Monitor</div><div class="pa" onclick="nav('inventory')">Full inventory &#8594;</div></div>
+          <div class="pb" style="padding:0 4px">
+            <table class="tbl" style="table-layout:fixed">
+              <thead><tr><th style="width:36%">Product</th><th style="width:18%">SKU</th><th style="width:10%">Qty</th><th style="width:20%">Level</th><th style="width:16%">Status</th></tr></thead>
+              <tbody id="db-stock"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="pt">Hourly Throughput — Today</div><div class="pa" onclick="nav('reports')">Analytics &#8594;</div></div>
+          <div class="pb">
+            <div class="chart-wrap" id="db-chart"></div>
+            <div class="clabels" id="db-clbls"></div>
+            <div style="margin-top:8px;display:flex;gap:16px;font-size:10px;color:var(--muted);font-family:var(--mono)">
+              <span>Peak: <b style="color:var(--text)">412</b> @ 10:00</span>
+              <span>Avg: <b style="color:var(--text)">347</b>/hr</span>
+              <span>Total: <b style="color:var(--text)">4,164</b> today</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:14px">
+          <div class="ph"><div class="pt">Live Alerts</div><div class="pa" onclick="alert('Showing all 23 alerts from the past 24 hours.')">All &#8594;</div></div>
+          <div class="pb" style="padding-top:4px" id="db-alerts"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="pt">Pipeline Summary</div><div class="pa" onclick="nav('orders')">Orders &#8594;</div></div>
+          <div class="pb" id="db-pipe-summary"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="page" id="page-inventory">
+    <div class="search-bar">
+      <span style="color:var(--muted);font-size:14px">&#9906;</span>
+      <input type="text" placeholder="Search by product name, SKU, batch or supplier..." id="inv-search" oninput="filterInv()">
+    </div>
+    <div class="filter-row">
+      <div class="fchip on" onclick="setFilter('all')" id="f-all">All SKUs</div>
+      <div class="fchip" onclick="setFilter('crit')" id="f-crit">Critical</div>
+      <div class="fchip" onclick="setFilter('warn')" id="f-warn">Low Stock</div>
+      <div class="fchip" onclick="setFilter('ok')" id="f-ok">Healthy</div>
+    </div>
+    <div class="krow krow4" style="margin-bottom:14px">
+      <div class="kcard"><div class="kl">Total SKUs</div><div class="kv">1,284</div><div class="kt tup">&#8593; 12 this week</div></div>
+      <div class="kcard"><div class="kl">Critical Items</div><div class="kv" style="color:var(--red)">8</div><div class="kt twn">Reorder pending</div></div>
+      <div class="kcard"><div class="kl">Total Units</div><div class="kv">48,392</div><div class="ks">across all zones</div></div>
+      <div class="kcard"><div class="kl">Inventory Value</div><div class="kv">&#8377;2.4Cr</div><div class="kt tup">&#8593; 3.2% MTD</div></div>
+    </div>
+    <div class="panel">
+      <div class="ph">
+        <div class="pt">Inventory Register</div>
+        <button class="btn" onclick="alert('FIFO: First In First Out — oldest stock dispatched first.\nFEFO: First Expired First Out — nearest expiry dispatched first.\nCurrent policy: FEFO for perishables, FIFO for others.')" style="font-size:10px;padding:4px 9px">FIFO/FEFO</button>
+        <div class="pa" onclick="exportInventoryCSV()">Export CSV &#8594;</div>
+      </div>
+      <div class="pb" style="padding:0 4px">
+        <table class="tbl" id="inv-table" style="table-layout:fixed">
+          <thead><tr><th style="width:28%">Product</th><th style="width:14%">SKU</th><th style="width:7%">Qty</th><th style="width:9%">Reorder</th><th style="width:11%">Expiry</th><th style="width:9%">Zone</th><th style="width:10%">Level</th><th style="width:12%">Status</th></tr></thead>
+          <tbody id="inv-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- STORAGE MAP -->
+  <div class="page" id="page-storage">
+    <div class="krow krow4" style="margin-bottom:14px">
+      <div class="kcard"><div class="kl">Total Slots</div><div class="kv">3,200</div></div>
+      <div class="kcard"><div class="kl">Occupied</div><div class="kv" style="color:var(--green)">2,496</div><div class="ks">78% utilization</div></div>
+      <div class="kcard"><div class="kl">Available</div><div class="kv" style="color:var(--blue)">576</div></div>
+      <div class="kcard"><div class="kl">Reserved</div><div class="kv" style="color:var(--purple)">128</div><div class="ks">inbound pending</div></div>
+    </div>
+    <div class="legend">
+      <div class="leg-item"><div class="leg-dot" style="background:#1a3a1a;border:1px solid #22c55e44"></div>Occupied</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2d2208;border:1px solid #f59e0b44"></div>Partial</div>
+      <div class="leg-item"><div class="leg-dot" style="background:var(--bg3);border:1px solid var(--border)"></div>Empty</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#1a1040;border:1px solid #a855f744"></div>Reserved</div>
+      <div class="leg-item"><div class="leg-dot" style="background:#2a1010;border:1px solid #ef444444"></div>Blocked</div>
+    </div>
+    <div id="storage-map"></div>
+    <div style="font-size:11px;color:var(--muted);margin-top:4px">Click any slot to see contents and putaway details</div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="krow krow4" style="margin-bottom:14px">
+      <div class="kcard"><div class="kl">Pending</div><div class="kv" style="color:var(--blue)">14</div></div>
+      <div class="kcard"><div class="kl">In Progress</div><div class="kv" style="color:var(--amber)">9</div></div>
+      <div class="kcard"><div class="kl">Dispatched Today</div><div class="kv" style="color:var(--green)">38</div><div class="kt tup">&#8593; 6 vs yesterday</div></div>
+      <div class="kcard"><div class="kl">Avg Pick Time</div><div class="kv">14<span style="font-size:13px">min</span></div><div class="kt tup">&#8595; 2min</div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">Fulfillment Pipeline</div><div class="pa" onclick="alert('Wave Picking: batch orders grouped by time windows.\nZone Picking: pickers assigned to specific zones.\nBatch Picking: single picker handles multiple orders simultaneously.')">Picking methods &#8594;</div></div>
+      <div class="pb"><div class="pipe" id="order-pipe"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ph"><div class="pt">Recent Orders</div><div class="pa" onclick="alert('Cross-docking: inbound shipments transferred directly to outbound without storage. Configured for Dock 3 & 4.')">Cross-dock &#8594;</div></div>
+      <div class="pb" style="padding:0 4px">
+        <table class="tbl" style="table-layout:fixed">
+          <thead><tr><th style="width:13%">Order ID</th><th style="width:21%">Company</th><th style="width:8%">Items</th><th style="width:10%">Value</th><th style="width:11%">Picking</th><th style="width:12%">Carrier</th><th style="width:9%">Priority</th><th style="width:9%">Status</th></tr></thead>
+          <tbody id="orders-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- GPS -->
+  <div class="page" id="page-gps">
+    <div class="krow krow4" style="margin-bottom:14px">
+      <div class="kcard"><div class="kl">Active Vehicles</div><div class="kv">12</div></div>
+      <div class="kcard"><div class="kl">On Time</div><div class="kv" style="color:var(--green)">9</div></div>
+      <div class="kcard"><div class="kl">Delayed</div><div class="kv" style="color:var(--red)">2</div><div class="kt tdn">Backup assigned</div></div>
+      <div class="kcard"><div class="kl">Avg ETA Accuracy</div><div class="kv">91%</div><div class="kt tup">&#8593; 2.3%</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="ph"><div class="pt">Live Fleet Map</div><span class="live-badge blink" style="font-size:8px">LIVE</span><div class="pa" onclick="alert('Route Optimizer: AI-driven path selection using real-time traffic data. Dynamic re-routing activates when delay > 15 min.')">Optimize &#8594;</div></div>
+        <div class="pb">
+          <div class="map-wrap">
+            <svg class="mgrid" viewBox="0 0 400 180" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0L0 0 0 40" fill="none" stroke="white" stroke-width=".5"/></pattern></defs>
+              <rect width="400" height="180" fill="url(#g)"/>
+            </svg>
+            <div class="rline"></div>
+            <div class="rline2"></div>
+            <div class="wpt" style="left:8%;top:50%"></div>
+            <div class="wpt" style="left:28%;top:36%"></div>
+            <div class="wpt" style="left:55%;top:58%"></div>
+            <div class="wpt" style="left:80%;top:42%"></div>
+            <div class="wpt" style="left:92%;top:50%"></div>
+            <div class="vdot" style="left:42%;top:40%;background:var(--teal)" onclick="alert('VH-001 — Chennai Port Route\nDriver: Rajan K.\nSpeed: 62 km/h\nETA: 13:42 (On Time)\nLast checkpoint: Tambaram')" title="VH-001">T1</div>
+            <div class="vdot" style="left:20%;top:62%;background:var(--red)" onclick="alert('VH-003 — DELAYED 47 min\nDriver: Suresh M.\nReason: Highway congestion NH-48\nBackup VH-007 auto-dispatched\nSupplier notified via SMS')" title="VH-003">D!</div>
+            <div class="vdot" style="left:68%;top:52%;background:var(--amber)" onclick="alert('VH-007 — BACKUP VEHICLE\nAssigned to cover VH-003 delay\nRoute: WH → Hosur Hub\nETA: 14:55\nStatus: En route')" title="VH-007">BK</div>
+            <div class="vdot" style="left:85%;top:35%;background:var(--teal)" onclick="alert('VH-012 — Coimbatore Route\nDriver: Anand R.\nSpeed: 71 km/h\nETA: 17:20 (On Time)')" title="VH-012">T2</div>
+            <div class="mlbl" style="left:6px;top:6px">WH ORIGIN</div>
+            <div class="mlbl" style="right:6px;top:6px">DEST HUB</div>
+            <div class="mlbl" style="left:50%;bottom:6px;transform:translateX(-50%)">CHECKPOINT B</div>
+          </div>
+          <div id="fleet-list"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="ph"><div class="pt">Route Efficiency</div><div class="pa" onclick="alert('Dynamic re-routing uses real-time traffic API. Today: 3 re-routes saved avg 22 min each.')">Re-route &#8594;</div></div>
+          <div class="pb" id="route-stats"></div>
+        </div>
+        <div class="panel">
+          <div class="ph"><div class="pt">Proof of Delivery</div><div class="pa" onclick="alert('POD captures: GPS coordinates, timestamp, driver signature, recipient name, photo of delivery.')">Details &#8594;</div></div>
+          <div class="pb" id="pod-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div class="krow krow3">
+      <div class="kcard" onclick="alert('ABC Analysis:\nA-Class (18% SKUs → 78% value): Servo motors, battery packs — prime zone slots\nB-Class (32% SKUs → 17% value): Standard components\nC-Class (50% SKUs → 5% value): Low-velocity items — back zones')"><div class="kl">ABC Analysis</div><div class="kv" style="color:var(--purple)">A: 18%</div><div class="ks">of SKUs → 78% of value</div><div class="kt tup">View Report &#8594;</div></div>
+      <div class="kcard" onclick="alert('Inventory Turnover: 8.4x annualised\nFormula: COGS / Avg Inventory Value\nIndustry benchmark: 6-10x\nStatus: Healthy')"><div class="kl">Inventory Turnover</div><div class="kv">8.4x</div><div class="ks">annualised rate</div><div class="kt tup">&#8593; 0.6x YoY</div></div>
+      <div class="kcard" onclick="alert('Labor Productivity: 92% task completion rate\nAvg picks per hour: 347\nTop picker: Arjun S. — 412 picks/hr\nBottom zone: Zone E — needs attention')"><div class="kl">Labor Productivity</div><div class="kv">92%</div><div class="ks">task completion rate</div><div class="kt tup">&#8593; 4%</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="ph"><div class="pt">Weekly Throughput Trend</div><div class="pa" onclick="alert('Thu peak: 4,410 units. Recommend adding 2 pickers on Thu shifts. Sat/Sun drop due to reduced staffing.')">Insights &#8594;</div></div>
+        <div class="pb" id="rpt-weekly"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="pt">Order Accuracy by Zone</div><div class="pa" onclick="alert('Zone E at 95.8% — below 98% threshold. Root cause: mixed SKU storage. Recommendation: re-slot Zone E with dedicated aisles.')">Drill down &#8594;</div></div>
+        <div class="pb" id="rpt-zone"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="panel">
+        <div class="ph"><div class="pt">ABC Classification</div><div class="pa" onclick="alert('AI Slotting: A-class items placed in Zone A (nearest to dispatch). Reduces avg pick travel by 34%.')">Slotting &#8594;</div></div>
+        <div class="pb" id="rpt-abc"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><div class="pt">Carrier Performance</div><div class="pa" onclick="alert('Recommendation: Increase BlueDart allocation to 45%. Review Delhivery contract — 88.3% OTD below SLA of 92%.')">Compare &#8594;</div></div>
+        <div class="pb" id="rpt-carrier"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- New Order Modal -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <h3>Create New Order</h3>
+    <label>Company / Customer</label>
+    <input type="text" placeholder="e.g. Apex Robotics Pvt Ltd" id="m-co">
+    <label>Order Type</label>
+    <select id="m-type"><option>Outbound — Customer Shipment</option><option>Inbound — Supplier Receipt</option><option>Internal Transfer</option><option>Return / RMA</option></select>
+    <label>Picking Method</label>
+    <select id="m-pick"><option>Wave Picking</option><option>Zone Picking</option><option>Batch Picking</option><option>Single Order Picking</option></select>
+    <label>Priority</label>
+    <select id="m-pri"><option>Medium</option><option>High</option><option>Low</option><option>Urgent</option></select>
+    <label>Carrier</label>
+    <select id="m-carrier"><option>BlueDart</option><option>FedEx</option><option>DTDC</option><option>Delhivery</option><option>India Post</option></select>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btnp" onclick="submitOrder()">Create Order</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const titles={dashboard:'Dashboard',inventory:'Inventory — Stock Monitor',storage:'Storage — Warehouse Map',orders:'Order Fulfillment',gps:'Fleet & GPS Tracking',reports:'Analytics & Reports'};
+const topbtns={dashboard:'+ New Order',inventory:'+ Add SKU',storage:'+ Putaway Task',orders:'+ New Order',gps:'+ Dispatch Vehicle',reports:'Export PDF'};
+
+function nav(p){
+  document.querySelectorAll('.page').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.ni').forEach(e=>e.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('ptitle').textContent=titles[p]||p;
+  document.getElementById('topbtn').textContent=topbtns[p]||'Action';
+  document.querySelectorAll('.ni').forEach(e=>{
+    if(e.getAttribute('onclick')&&e.getAttribute('onclick').includes("'"+p+"'"))e.classList.add('active');
+  });
+}
+
+setInterval(()=>{document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false})+' IST'},1000);
+document.getElementById('clk').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false})+' IST';
+
+function openModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function submitOrder(){
+  const co=document.getElementById('m-co').value||'New Customer';
+  const type=document.getElementById('m-type').value;
+  const pick=document.getElementById('m-pick').value;
+  closeModal();
+  alert('Order created!\n\nCompany: '+co+'\nType: '+type+'\nPicking: '+pick+'\nStatus: Received\n\nOrder added to pipeline.');
+}
+function exportAlert(){alert('Export options:\n- Inventory Summary (CSV)\n- Order Report (PDF)\n- Throughput Analytics (XLSX)\n- Audit Log (PDF)\n\nIn production, these would download directly.');}
+function exportInventoryCSV(){
+  const rows=[['Product','SKU','Qty','Reorder Point','Expiry','Zone','Status']];
+  stocks.forEach(s=>rows.push([s.name,s.sku,s.qty,s.reorder,s.exp,s.zone,s.s.toUpperCase()]));
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='waresys-inventory.csv';
+  a.click();
+}
+
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+const stocks=[
+  {name:'Lithium Battery 48V',sku:'LBP-48V',qty:42,max:500,reorder:100,exp:'2025-09',zone:'A-3',s:'crit'},
+  {name:'Servo Motor 12Nm',sku:'SM-12NM',qty:118,max:400,reorder:80,exp:'N/A',zone:'B-1',s:'warn'},
+  {name:'HDPE Pipe 63mm',sku:'HPE-63',qty:280,max:600,reorder:150,exp:'N/A',zone:'C-2',s:'ok'},
+  {name:'PCB Module Rev4',sku:'PCB-R4',qty:55,max:300,reorder:60,exp:'2026-03',zone:'A-1',s:'warn'},
+  {name:'Pressure Valve 16bar',sku:'PV-16B',qty:19,max:200,reorder:50,exp:'N/A',zone:'D-4',s:'crit'},
+  {name:'Thermal Paste 40g',sku:'TP-40G',qty:390,max:500,reorder:100,exp:'2026-01',zone:'B-3',s:'ok'},
+  {name:'Relay Switch 24VDC',sku:'RS-24V',qty:210,max:400,reorder:80,exp:'N/A',zone:'C-1',s:'ok'},
+  {name:'Copper Wire 2.5mm',sku:'CW-2M5',qty:65,max:300,reorder:70,exp:'N/A',zone:'E-2',s:'warn'},
+];
+let activeFilter='all';
+
+function renderDbStock(){
+  document.getElementById('db-stock').innerHTML=stocks.slice(0,6).map(s=>{
+    const p=Math.round(s.qty/s.max*100);
+    const col=s.s==='ok'?'var(--green)':s.s==='warn'?'var(--amber)':'var(--red)';
+    const pc=s.s==='ok'?'p-ok':s.s==='warn'?'p-wn':'p-cr';
+    const pt=s.s==='ok'?'OK':s.s==='warn'?'LOW':'CRIT';
+    return `<tr onclick="alert('${s.name} (${s.sku})\\nCurrent stock: ${s.qty} units\\nReorder point: ${s.reorder}\\nZone: ${s.zone}\\nExpiry: ${s.exp}\\n\\nRecommendation: ${s.s==='crit'?'Place reorder immediately — estimated stockout in 3 days':s.s==='warn'?'Monitor closely — reorder within 1 week':'Stock healthy'}')">
+      <td style="font-weight:600">${s.name}</td><td class="mono">${s.sku}</td><td style="font-family:var(--mono)">${s.qty}</td>
+      <td><div class="bbar"><div class="bfill" style="width:${p}%;background:${col}"></div></div></td>
+      <td><span class="pill ${pc}">${pt}</span></td></tr>`;}).join('');
+}
+
+function filterInv(){renderInvTable((document.getElementById('inv-search').value||'').toLowerCase(),activeFilter);}
+function setFilter(f){
+  activeFilter=f;
+  document.querySelectorAll('.fchip').forEach(e=>e.classList.remove('on'));
+  document.getElementById('f-'+f).classList.add('on');
+  filterInv();
+}
+function renderInvTable(q='',f='all'){
+  let data=stocks;
+  if(f!=='all')data=data.filter(s=>s.s===f);
+  if(q)data=data.filter(s=>s.name.toLowerCase().includes(q)||s.sku.toLowerCase().includes(q)||s.zone.toLowerCase().includes(q));
+  document.getElementById('inv-body').innerHTML=data.map(s=>{
+    const p=Math.round(s.qty/s.max*100);
+    const col=s.s==='ok'?'var(--green)':s.s==='warn'?'var(--amber)':'var(--red)';
+    const pc=s.s==='ok'?'p-ok':s.s==='warn'?'p-wn':'p-cr';
+    const pt=s.s==='ok'?'OK':s.s==='warn'?'LOW':'CRITICAL';
+    return `<tr onclick="alert('${s.name}\\nSKU: ${s.sku}\\nStock: ${s.qty} / ${s.max}\\nReorder at: ${s.reorder}\\nExpiry: ${s.exp}\\nZone: ${s.zone}\\nStatus: ${pt}')">
+      <td style="font-weight:600">${s.name}</td><td class="mono">${s.sku}</td><td style="font-family:var(--mono)">${s.qty}</td>
+      <td style="font-family:var(--mono)">${s.reorder}</td><td class="mono">${s.exp}</td>
+      <td><span class="pill p-bl">${s.zone}</span></td>
+      <td><div class="bbar"><div class="bfill" style="width:${p}%;background:${col}"></div></div></td>
+      <td><span class="pill ${pc}">${pt}</span></td></tr>`;}).join('');
+}
+
+function renderStorageMap(){
+  const zones=['Zone A — Fast Moving (A-Class)','Zone B — Medium Velocity','Zone C — Slow Moving','Zone D — Hazardous / Controlled'];
+  const types=['s-full','s-partial','s-empty','s-reserved','s-blocked'];
+  const weights=[[0.6,0.2,0.1,0.08,0.02],[0.4,0.25,0.25,0.08,0.02],[0.3,0.2,0.4,0.08,0.02],[0.5,0.15,0.15,0.15,0.05]];
+  const slotProds=[['LBP-48V','SM-12NM','PCB-R4','HPE-63','TP-40G','RS-24V'],['CW-2M5','HPE-63','TP-40G','RS-24V'],['RS-24V','HPE-63'],['PV-16B','LBP-48V']];
+  let html='';
+  zones.forEach((z,zi)=>{
+    html+=`<div class="storage-grid"><div class="zone-header">${z}</div>`;
+    for(let r=0;r<3;r++){
+      for(let c=0;c<8;c++){
+        const n=r*8+c+1;
+        const id=`${String.fromCharCode(65+zi)}${zi+1}-${String(n).padStart(2,'0')}`;
+        const rnd=Math.random();let cum=0,ti=0;
+        for(let i=0;i<5;i++){cum+=weights[zi][i];if(rnd<cum){ti=i;break;}}
+        const tc=types[ti];
+        const lbl=tc==='s-empty'?'EMPTY':tc==='s-blocked'?'BLK':tc==='s-reserved'?'RSV':tc==='s-partial'?'~50%':'FULL';
+        const prod=tc==='s-full'||tc==='s-partial'?(slotProds[zi]||['ITEM'])[n%((slotProds[zi]||['X']).length)]:'—';
+        html+=`<div class="slot ${tc}" onclick="alert('Slot: ${id}\\nStatus: ${lbl}\\nProduct: ${prod}\\nLast updated: Today 09:${String(Math.floor(Math.random()*60)).padStart(2,'0')}\\nPutaway method: AI-optimized FIFO')" title="${id}">${lbl}<div class="slot-id">${id}</div></div>`;
+      }
+    }
+    html+='</div>';
+  });
+  document.getElementById('storage-map').innerHTML=html;
+}
+
+const orders=[
+  {id:'ORD-2851',co:'MotoComp India',items:22,val:'&#8377;4.2L',pick:'Zone',carrier:'DTDC',pri:'HIGH',s:'crit'},
+  {id:'ORD-2850',co:'SunTech Pvt',items:6,val:'&#8377;1.1L',pick:'Batch',carrier:'FedEx',pri:'MED',s:'warn'},
+  {id:'ORD-2849',co:'Apex Robotics',items:14,val:'&#8377;2.8L',pick:'Wave',carrier:'BlueDart',pri:'MED',s:'p-bl'},
+  {id:'ORD-2848',co:'Reliance Ind',items:31,val:'&#8377;8.4L',pick:'Zone',carrier:'Delhivery',pri:'HIGH',s:'crit'},
+  {id:'ORD-2847',co:'TCS Logistics',items:5,val:'&#8377;0.9L',pick:'Single',carrier:'DTDC',pri:'LOW',s:'p-ok'},
+  {id:'ORD-2846',co:'Voltas Ltd',items:3,val:'&#8377;0.6L',pick:'Single',carrier:'FedEx',pri:'LOW',s:'p-ok'},
+];
+function renderOrders(){
+  document.getElementById('orders-body').innerHTML=orders.map(o=>{
+    const sc=o.s==='crit'?'p-cr':o.s==='warn'?'p-wn':o.s==='p-ok'?'p-ok':'p-bl';
+    const st=o.s==='crit'?'Picking':o.s==='warn'?'Packing':o.s==='p-ok'?'Dispatched':'Received';
+    return `<tr onclick="alert('Order: ${o.id}\\nCompany: ${o.co}\\nItems: ${o.items} SKUs\\nPickup method: ${o.pick}\\nCarrier: ${o.carrier}\\nPriority: ${o.pri}\\nStatus: ${st}')">
+      <td class="mono" style="color:var(--blue)">${o.id}</td><td style="font-weight:600">${o.co}</td>
+      <td style="font-family:var(--mono)">${o.items}</td><td style="font-family:var(--mono)">${o.val}</td>
+      <td><span class="pill p-pp">${o.pick}</span></td><td>${o.carrier}</td>
+      <td><span class="pill ${o.pri==='HIGH'?'p-cr':o.pri==='MED'?'p-wn':'p-ok'}">${o.pri}</span></td>
+      <td><span class="pill ${sc}">${st}</span></td></tr>`;}).join('');
+}
+
+function renderPipe(){
+  const cols=[
+    {label:'Received',col:'var(--blue)',orders:[{id:'ORD-2849',n:'Apex Robotics',i:'14 SKUs'},{id:'ORD-2850',n:'SunTech Pvt',i:'6 SKUs'},{id:'ORD-2851',n:'MotoComp India',i:'22 SKUs'}]},
+    {label:'Picking',col:'var(--purple)',orders:[{id:'ORD-2845',n:'ElectraCore',i:'9 SKUs'},{id:'ORD-2848',n:'Reliance Ind',i:'31 SKUs'}]},
+    {label:'Packing',col:'var(--amber)',orders:[{id:'ORD-2843',n:'Bajaj Group',i:'7 SKUs'},{id:'ORD-2844',n:'TCS Log',i:'2 SKUs'}]},
+    {label:'QC Check',col:'var(--teal)',orders:[{id:'ORD-2842',n:'Infosys SC',i:'5 SKUs'}]},
+    {label:'Dispatched',col:'var(--green)',orders:[{id:'ORD-2841',n:'Wipro Ltd',i:'4 SKUs'},{id:'ORD-2840',n:'TATA Motors',i:'12 SKUs'},{id:'ORD-2839',n:'HCL Manf',i:'18 SKUs'},{id:'ORD-2838',n:'JSW Steel',i:'8 SKUs'},{id:'ORD-2837',n:'L&T',i:'31 SKUs'},{id:'ORD-2836',n:'Bosch India',i:'6 SKUs'}]},
+  ];
+  document.getElementById('order-pipe').innerHTML=cols.map(c=>`<div class="pcol">
+    <div class="pch" style="color:${c.col}">${c.label.toUpperCase()}<span class="pc">${c.orders.length}</span></div>
+    ${c.orders.map(o=>`<div class="ocard" onclick="alert('Order: ${o.id}\\nCompany: ${o.n}\\nItems: ${o.i}\\nStage: ${c.label}')"><div class="oid">${o.id}</div><div class="oname">${o.n}</div><div class="oitems">${o.i}</div></div>`).join('')}
+  </div>`).join('');
+}
+
+function renderDbPipeSummary(){
+  const data=[{l:'Received',v:3,c:'var(--blue)'},{l:'Picking',v:5,c:'var(--purple)'},{l:'Packing',v:2,c:'var(--amber)'},{l:'QC',v:1,c:'var(--teal)'},{l:'Dispatched',v:38,c:'var(--green)'}];
+  document.getElementById('db-pipe-summary').innerHTML=data.map(d=>`<div class="ring-row"><span>${d.l}</span><div style="display:flex;align-items:center;gap:8px"><div style="background:var(--bg3);border-radius:2px;height:4px;width:80px;overflow:hidden"><div style="height:100%;width:${Math.min(100,d.v*2.4)}%;background:${d.c};border-radius:2px"></div></div><span style="font-family:var(--mono);font-size:11px;min-width:20px;text-align:right">${d.v}</span></div></div>`).join('');
+}
+
+const fleet=[
+  {id:'VH-001',route:'WH \u2192 Chennai Port',eta:'13:42',s:'On Time',sc:'var(--green)',bc:'var(--gd)'},
+  {id:'VH-003',route:'WH \u2192 Hosur Hub',eta:'15:10 (+47m)',s:'DELAYED',sc:'var(--red)',bc:'var(--rd)'},
+  {id:'VH-007',route:'WH \u2192 Hosur Hub',eta:'14:55',s:'Backup',sc:'var(--amber)',bc:'var(--ad)'},
+  {id:'VH-012',route:'WH \u2192 Coimbatore',eta:'17:20',s:'On Time',sc:'var(--green)',bc:'var(--gd)'},
+  {id:'VH-008',route:'WH \u2192 Salem Depot',eta:'16:05',s:'On Time',sc:'var(--green)',bc:'var(--gd)'},
+];
+function renderFleet(){
+  document.getElementById('fleet-list').innerHTML=fleet.map(v=>`<div class="row-item" onclick="alert('Vehicle: ${v.id}\\nRoute: ${v.route}\\nETA: ${v.eta}\\nStatus: ${v.s}')">
+    <div style="font-family:var(--mono);font-size:11px;font-weight:500;color:var(--blue);min-width:48px">${v.id}</div>
+    <div style="flex:1"><div style="font-size:12px;font-weight:600">${v.route}</div><div style="font-size:10px;color:var(--muted);font-family:var(--mono)">ETA ${v.eta}</div></div>
+    <div style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:5px;color:${v.sc};background:${v.bc}">${v.s}</div>
+  </div>`).join('');
+}
+
+function renderRouteStats(){
+  const stats=[{l:'Avg route efficiency',v:'91.4%',c:'var(--green)'},{l:'Fuel saved (AI routing)',v:'18.2%',c:'var(--teal)'},{l:'Re-routes today',v:'3',c:'var(--amber)'},{l:'Backup activations',v:'1',c:'var(--red)'},{l:'POD captured',v:'38 / 38',c:'var(--blue)'}];
+  document.getElementById('route-stats').innerHTML=stats.map(s=>`<div class="ring-row"><span style="color:var(--muted)">${s.l}</span><span style="font-family:var(--mono);font-weight:700;color:${s.c}">${s.v}</span></div>`).join('');
+}
+
+function renderPOD(){
+  const pods=[{id:'ORD-2847',co:'Wipro Ltd',t:'13:24',geo:'Bangalore'},{id:'ORD-2846',co:'Infosys SC',t:'12:55',geo:'Mysore'},{id:'ORD-2844',co:'L&T Manf',t:'11:38',geo:'Hosur'}];
+  document.getElementById('pod-list').innerHTML=pods.map(p=>`<div class="row-item" onclick="alert('POD Confirmed\\nOrder: ${p.id}\\nCompany: ${p.co}\\nLocation: ${p.geo}\\nTime: ${p.t}\\nSignature: Captured\\nPhoto: Available')">
+    <div style="flex:1"><div style="font-size:12px;font-weight:600">${p.id} \u2014 ${p.co}</div><div style="font-size:10px;color:var(--muted)">${p.geo} \u00b7 ${p.t}</div></div>
+    <span class="pill p-ok">CONFIRMED</span></div>`).join('');
+}
+
+function renderAlerts(){
+  const alerts=[
+    {icon:'!',bg:'var(--ad)',col:'var(--amber)',head:'Low stock: LBP-48V-09',sub:'Email sent to Nexeon Ltd \u00b7 42 units remain',t:'2m'},
+    {icon:'!',bg:'var(--rd)',col:'var(--red)',head:'VH-003 delayed 47 min',sub:'Backup VH-007 auto-assigned',t:'8m'},
+    {icon:'\u2713',bg:'var(--gd)',col:'var(--green)',head:'ORD-2847 delivered',sub:'Chennai \u00b7 POD captured',t:'12m'},
+    {icon:'~',bg:'var(--pd)',col:'var(--purple)',head:'Cycle count variance',sub:'Zone B-4 \u00b7 PCB-R4 \u00b7 -12 units',t:'31m'},
+    {icon:'\u25b2',bg:'var(--bd)',col:'var(--blue)',head:'Inbound arriving dock 3',sub:'8 pallets \u00b7 Putaway assigned',t:'45m'},
+  ];
+  document.getElementById('db-alerts').innerHTML=alerts.map(a=>`<div class="row-item" onclick="alert('Alert: ${a.head}\\n${a.sub}\\n${a.t} ago')">
+    <div style="width:26px;height:26px;border-radius:5px;background:${a.bg};color:${a.col};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${a.icon}</div>
+    <div style="flex:1"><div style="font-size:12px;font-weight:600">${a.head}</div><div style="font-size:10px;color:var(--muted)">${a.sub}</div></div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--hint);flex-shrink:0">${a.t} ago</div>
+  </div>`).join('');
+}
+
+function renderDbChart(){
+  const hrs=['06','07','08','09','10','11','12','13','14','15','16','17'];
+  const vals=[120,198,274,310,412,388,295,342,380,367,320,158];
+  const mx=412;
+  document.getElementById('db-chart').innerHTML=vals.map((v,i)=>{
+    const col=v>360?'var(--teal)':v>250?'var(--blue)':v>180?'var(--purple)':'var(--hint)';
+    return `<div class="cbar" style="height:${Math.round(v/mx*100)}%;background:${col}" title="${hrs[i]}:00 \u2014 ${v} units" onclick="alert('${hrs[i]}:00 \u2014 ${v} units picked\nStaffing: ${Math.ceil(v/45)} active pickers')"></div>`;}).join('');
+  document.getElementById('db-clbls').innerHTML=hrs.map(h=>`<div class="clbl">${h}</div>`).join('');
+}
+
+function renderWeeklyChart(){
+  const days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals=[3820,4100,3650,4410,4164,2980,1200];
+  const mx=4500;
+  document.getElementById('rpt-weekly').innerHTML=`<div class="chart-wrap">${vals.map((v,i)=>`<div class="cbar" style="height:${Math.round(v/mx*100)}%;background:${i===4?'var(--blue)':'var(--purple)'}" onclick="alert('${days[i]}: ${v} units\\nStaff: ${Math.ceil(v/350)} pickers')" title="${days[i]}: ${v}"></div>`).join('')}</div><div class="clabels">${days.map(d=>`<div class="clbl">${d}</div>`).join('')}</div><div style="margin-top:8px;font-size:10px;color:var(--muted);font-family:var(--mono)">Peak: <b style="color:var(--text)">4,410</b> Thu &nbsp; Weekly total: <b style="color:var(--text)">24,324</b> units</div>`;
+}
+
+function renderZoneAccuracy(){
+  const zones=[{z:'Zone A',acc:99.6,c:'var(--green)'},{z:'Zone B',acc:98.9,c:'var(--green)'},{z:'Zone C',acc:97.2,c:'var(--amber)'},{z:'Zone D',acc:99.1,c:'var(--green)'},{z:'Zone E',acc:95.8,c:'var(--red)'}];
+  document.getElementById('rpt-zone').innerHTML=zones.map(z=>`<div class="ring-row" onclick="alert('${z.z} accuracy: ${z.acc}%\n${z.acc<97?'Below threshold \u2014 investigation needed':'Within acceptable range'}')"><span style="font-weight:600">${z.z}</span><div style="display:flex;align-items:center;gap:8px"><div style="background:var(--bg3);border-radius:2px;height:4px;width:80px;overflow:hidden"><div style="height:100%;width:${Math.round((z.acc-94)/6*100)}%;background:${z.c};border-radius:2px"></div></div><span style="font-family:var(--mono);font-size:11px;color:${z.c}">${z.acc}%</span></div></div>`).join('');
+}
+
+function renderABC(){
+  const cats=[{l:'A \u2014 Fast movers',pct:18,val:78,c:'var(--green)'},{l:'B \u2014 Medium movers',pct:32,val:17,c:'var(--amber)'},{l:'C \u2014 Slow movers',pct:50,val:5,c:'var(--muted)'}];
+  document.getElementById('rpt-abc').innerHTML=cats.map(c=>`<div class="ring-row" onclick="alert('${c.l}\n${c.pct}% of all SKUs\n${c.val}% of total inventory value\nSlotting: ${c.val>50?'Prime zone, near dispatch':'Secondary zone, back of warehouse'}')"><span style="font-weight:600">${c.l}</span><div style="display:flex;gap:10px;align-items:center"><span style="font-size:10px;color:var(--muted);font-family:var(--mono)">${c.pct}% of SKUs</span><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${c.c}">${c.val}% value</span></div></div>`).join('');
+}
+
+function renderCarrier(){
+  const carriers=[{n:'BlueDart',otd:97.2,c:'var(--green)'},{n:'DTDC',otd:91.5,c:'var(--amber)'},{n:'FedEx',otd:95.8,c:'var(--green)'},{n:'Delhivery',otd:88.3,c:'var(--red)'}];
+  document.getElementById('rpt-carrier').innerHTML=carriers.map(c=>`<div class="ring-row" onclick="alert('${c.n}\nOn-Time Delivery: ${c.otd}%\nSLA Target: 92%\nStatus: ${c.otd>=92?'Meeting SLA':'Below SLA \u2014 review contract'}')"><span style="font-weight:600">${c.n}</span><div style="display:flex;align-items:center;gap:8px"><div style="background:var(--bg3);border-radius:2px;height:4px;width:80px;overflow:hidden"><div style="height:100%;width:${Math.round((c.otd-85)/15*100)}%;background:${c.c};border-radius:2px"></div></div><span style="font-family:var(--mono);font-size:11px;font-weight:700;color:${c.c}">${c.otd}%</span></div></div>`).join('');
+}
+
+renderDbStock();renderInvTable();renderStorageMap();renderOrders();renderPipe();
+renderDbPipeSummary();renderFleet();renderRouteStats();renderPOD();renderAlerts();
+renderDbChart();renderWeeklyChart();renderZoneAccuracy();renderABC();renderCarrier();
+</script>
+</body>
+</html>
